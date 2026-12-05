@@ -20,6 +20,14 @@ class User(Base):
     notes: Mapped[list["Note"]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
     )
+
+    # Read-only view of the user's notes that are NOT in the trash.
+    # `notes` above returns every note (including trashed ones) and is kept for
+    # the delete cascade; code that displays notes should use active_notes.
+    active_notes: Mapped[list["Note"]] = relationship(
+        primaryjoin="and_(User.id == Note.user_id, Note.deleted_at.is_(None))",
+        viewonly=True,
+    )
  
     tags: Mapped[list["Tag"]] = relationship(
         back_populates="user", cascade="all, delete-orphan"
