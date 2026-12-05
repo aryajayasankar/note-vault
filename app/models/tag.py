@@ -19,6 +19,16 @@ class Tag(Base):
     notes: Mapped[list["Note"]] = relationship(
         secondary=note_tags, back_populates="tags"
     )
+
+    # Read-only view of this tag's notes that are NOT in the trash.
+    # `notes` above returns trashed notes too, because relationships don't use
+    # the filters in note_service.
+    active_notes: Mapped[list["Note"]] = relationship(
+        secondary=note_tags,
+        primaryjoin="Tag.id == note_tags.c.tag_id",
+        secondaryjoin="and_(Note.id == note_tags.c.note_id, Note.deleted_at.is_(None))",
+        viewonly=True,
+    )
  
     def __repr__(self) -> str:
         return f"<Tag id={self.id} title={self.name!r}>"
